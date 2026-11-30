@@ -9,8 +9,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    networks:
-      - pangolin
+    ports:
+      - 3003:3000
     volumes:
       - ${OUTLINE_DND_APPDATA_PATH:?}/config:/var/lib/outline/data
     environment:
@@ -44,8 +44,6 @@ services:
     image: postgres:16-alpine
     container_name: outline-dnd_postgres
     restart: unless-stopped
-    networks:
-      - pangolin
     volumes:
       - ${OUTLINE_DND_APPDATA_PATH:?}/postgres:/var/lib/postgresql/data
     environment:
@@ -63,8 +61,6 @@ services:
     container_name: outline-dnd_redis
     restart: unless-stopped
     command: ["redis-server", "/redis.conf"]
-    networks:
-      - pangolin
     volumes:
       - ${OUTLINE_DND_APPDATA_PATH:?}/redis.conf:/redis.conf
     healthcheck:
@@ -72,7 +68,3 @@ services:
       interval: 10s
       timeout: 30s
       retries: 3
-
-networks:
-  pangolin:
-    external: true
