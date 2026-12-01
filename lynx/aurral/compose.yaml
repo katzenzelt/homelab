@@ -1,0 +1,13 @@
+services:
+  aurral:
+    # https://github.com/lklynet/aurral
+    image: ghcr.io/lklynet/aurral:3
+    container_name: aurral
+    restart: unless-stopped
+    ports:
+      - "3004:3001"
+    environment:
+      - LIBRARY_FOLDER=/data/music
+    volumes:
+      - ${AURRAL_APPDATA_PATH:?}/config:/config
+      - ${MEDIA_PATH:?}:/data
