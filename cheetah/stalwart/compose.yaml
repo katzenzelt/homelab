@@ -12,7 +12,7 @@ services:
       - "465:465"
       - "587:587"
       - "993:993"
-      - "127.0.0.1:8080:8080"
+      - "100.92.25.55:8080:8080"
     volumes:
       - ${STALWART_APPDATA_PATH:?}/etc:/etc/stalwart
       - ${STALWART_APPDATA_PATH:?}/data:/var/lib/stalwart
