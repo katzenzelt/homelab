@@ -1,0 +1,77 @@
+services:
+  addy:
+    # https://github.com/anonaddy/docker
+    image: anonaddy/anonaddy:1.7.4
+    container_name: addy
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks: [default, pangolin]
+    volumes:
+      - ${ADDY_APPDATA_PATH:?}/data:/data
+    environment:
+      - TZ=Europe/Berlin
+      - PUID=1000
+      - PGID=1000
+      - REAL_IP_FROM=172.16.0.0/12
+      - APP_KEY=${APP_KEY:?}
+      - APP_URL=${APP_URL:?}
+      - ANONADDY_DOMAIN=${ANONADDY_DOMAIN:?}
+      - ANONADDY_HOSTNAME=${ANONADDY_HOSTNAME:?}
+      - ANONADDY_DNS_RESOLVER=1.1.1.1
+      - ANONADDY_SECRET=${ANONADDY_SECRET:?}
+      - ANONADDY_RETURN_PATH=${ANONADDY_RETURN_PATH:?}
+      - ANONADDY_ADMIN_USERNAME=${ANONADDY_ADMIN_USERNAME:?}
+      - ANONADDY_ENABLE_REGISTRATION=false
+      - ANONADDY_BANDWIDTH_LIMIT_ENABLED=false
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME:?}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:?}
+      - DB_HOST=addy-db
+      - DB_DATABASE=addy
+      - DB_USERNAME=addy
+      - DB_PASSWORD=${DB_PASSWORD:?}
+      - REDIS_HOST=addy-redis
+      - RSPAMD_ENABLE=true
+      - RSPAMD_GREYLIST_ENABLE=false
+      - POSTFIX_REJECT_UNKNOWN_REVERSE_CLIENT_HOSTNAME=false
+      - POSTFIX_RELAYHOST=[stalwart]:587
+      - POSTFIX_RELAYHOST_AUTH_ENABLE=true
+      - POSTFIX_RELAYHOST_USERNAME=${RELAY_USERNAME:?}
+      - POSTFIX_RELAYHOST_PASSWORD=${RELAY_PASSWORD:?}
+      - POSTFIX_SMTP_TLS=encrypt
+
+  db:
+    image: mariadb:11.8
+    container_name: addy-db
+    restart: unless-stopped
+    command:
+      - mariadbd
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - ${ADDY_APPDATA_PATH:?}/db:/var/lib/mysql
+    environment:
+      - MARIADB_RANDOM_ROOT_PASSWORD=yes
+      - MARIADB_DATABASE=addy
+      - MARIADB_USER=addy
+      - MARIADB_PASSWORD=${DB_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    container_name: addy-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ${ADDY_APPDATA_PATH:?}/redis:/data
+
+networks:
+  pangolin:
+    external: true
