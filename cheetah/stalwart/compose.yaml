@@ -11,6 +11,7 @@ services:
       - "25:25"
       - "465:465"
       - "993:993"
+      - "${TAILSCALE_CHEETAH:?}:8080:8080"
     volumes:
       - ${STALWART_APPDATA_PATH:?}/etc:/etc/stalwart
       - ${STALWART_APPDATA_PATH:?}/data:/var/lib/stalwart
