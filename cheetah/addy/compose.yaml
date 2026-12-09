@@ -38,6 +38,7 @@ services:
       - DB_PASSWORD=${DB_PASSWORD:?}
       - REDIS_HOST=addy-redis
       - RSPAMD_ENABLE=true
+      - RSPAMD_NO_LOCAL_ADDRS=true
       - RSPAMD_GREYLIST_ENABLE=false
       - POSTFIX_REJECT_UNKNOWN_REVERSE_CLIENT_HOSTNAME=false
       - POSTFIX_RELAYHOST=[stalwart]:465
