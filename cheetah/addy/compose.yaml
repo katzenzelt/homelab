@@ -9,7 +9,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-    networks: [default, pangolin]
+    networks:
+      default:
+      pangolin:
+        ipv4_address: 172.18.0.250
     volumes:
       - ${ADDY_APPDATA_PATH:?}/data:/data
     environment:
@@ -74,6 +77,5 @@ services:
       - ${ADDY_APPDATA_PATH:?}/redis:/data
 
 networks:
-  default:
   pangolin:
-    ipv4_address: 172.18.0.250
+    external: true
