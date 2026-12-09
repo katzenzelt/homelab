@@ -1,0 +1,35 @@
+services:
+  vaultwarden:
+    # https://github.com/dani-garcia/vaultwarden
+    image: ghcr.io/dani-garcia/vaultwarden:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    networks:
+      - pangolin
+    volumes:
+      - ${VAULTWARDEN_APPDATA_PATH:?}/data:/data
+    environment:
+      - TZ=Europe/Berlin
+      - DOMAIN=${DOMAIN:?}
+      - SIGNUPS_ALLOWED=true
+      - INVITATIONS_ALLOWED=true
+      - SHOW_PASSWORD_HINT=false
+      - ADMIN_TOKEN=${ADMIN_TOKEN:?}
+      - SMTP_HOST=${SMTP_HOST:?}
+      - SMTP_PORT=465
+      - SMTP_SECURITY=force_tls
+      - SMTP_FROM=${SMTP_USERNAME:?}
+      - SMTP_FROM_NAME=Vaultwarden
+      - SMTP_USERNAME=${SMTP_USERNAME:?}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:?}
+      - SIGNUPS_VERIFY=true
+      - IP_HEADER=X-Forwarded-For
+      - PUSH_ENABLED=true
+      - PUSH_INSTALLATION_ID=${PUSH_INSTALLATION_ID:?}
+      - PUSH_INSTALLATION_KEY=${PUSH_INSTALLATION_KEY:?}
+      - PUSH_RELAY_URI=https://api.bitwarden.eu
+      - PUSH_IDENTITY_URI=https://identity.bitwarden.eu
+
+networks:
+  pangolin:
+    external: true
