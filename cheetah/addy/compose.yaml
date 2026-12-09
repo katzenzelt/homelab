@@ -4,7 +4,6 @@ services:
     image: anonaddy/anonaddy:1.7.4
     container_name: addy
     restart: unless-stopped
-    hostname: ${HOSTNAME:?}
     depends_on:
       db:
         condition: service_healthy
@@ -75,5 +74,6 @@ services:
       - ${ADDY_APPDATA_PATH:?}/redis:/data
 
 networks:
+  default:
   pangolin:
-    external: true
+    ipv4_address: 172.18.0.250
