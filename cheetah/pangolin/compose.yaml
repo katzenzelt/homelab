@@ -65,6 +65,32 @@ services:
       - ${PANGOLIN_APPDATA_PATH:?}/config/letsencrypt:/letsencrypt
       - ${PANGOLIN_APPDATA_PATH:?}/config/traefik/logs:/var/log/traefik
 
+  logrotate:
+    image: alpine:3.21
+    container_name: traefik-logrotate
+    restart: unless-stopped
+    volumes:
+      - ${PANGOLIN_APPDATA_PATH:?}/config/traefik/logs:/logs
+    environment:
+      - TZ=Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache logrotate tzdata
+        cat > /etc/logrotate.d/traefik <<'EOF'
+        /logs/access.log {
+            daily
+            rotate 7
+            compress
+            delaycompress
+            missingok
+            notifempty
+            copytruncate
+        }
+        EOF
+        echo '0 0 * * * logrotate -s /logs/.logrotate.status /etc/logrotate.d/traefik' | crontab -
+        crond -f
+
   crowdsec:
     # https://github.com/crowdsecurity/crowdsec
     image: ghcr.io/crowdsecurity/crowdsec:v1.8.3
