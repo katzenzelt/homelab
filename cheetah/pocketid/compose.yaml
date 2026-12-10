@@ -5,7 +5,6 @@ services:
     container_name: pocketid
     restart: unless-stopped
     user: 911:911
-    env_file: .env
     networks:
       - pangolin
     volumes:
@@ -20,6 +19,22 @@ services:
       timeout: 5s
       retries: 2
       start_period: 10s
+
+  backup:
+    image: alpine:3.21
+    container_name: pocketid-backup
+    restart: unless-stopped
+    volumes:
+      - ${POCKETID_APPDATA_PATH:?}/config:/data
+      - ${POCKETID_APPDATA_PATH:?}/backup:/backup
+    environment:
+      - TZ=Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite tzdata
+        echo '45 3 * * * sqlite3 -readonly /data/pocket-id.db ".backup /backup/pocket-id.db"' | crontab -
+        crond -f
 
 networks:
   pangolin:
