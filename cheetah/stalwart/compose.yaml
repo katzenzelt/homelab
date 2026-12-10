@@ -16,6 +16,8 @@ services:
       - ${STALWART_APPDATA_PATH:?}/etc:/etc/stalwart
       - ${STALWART_APPDATA_PATH:?}/data:/var/lib/stalwart
       - ${STALWART_APPDATA_PATH:?}/backup:/var/backups/stalwart
+    environment:
+      - TZ=Europe/Berlin
 
   backup-cleanup:
     image: alpine:3.21
