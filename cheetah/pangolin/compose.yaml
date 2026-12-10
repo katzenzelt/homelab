@@ -63,6 +63,22 @@ services:
       - ${PANGOLIN_APPDATA_PATH:?}/config/letsencrypt:/letsencrypt
       - ${PANGOLIN_APPDATA_PATH:?}/config/traefik/logs:/var/log/traefik
 
+  backup:
+    image: alpine:3.21
+    container_name: pangolin-backup
+    restart: unless-stopped
+    volumes:
+      - ${PANGOLIN_APPDATA_PATH:?}/config/db:/data
+      - ${PANGOLIN_APPDATA_PATH:?}/backup:/backup
+    environment:
+      - TZ=Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite tzdata
+        echo '45 3 * * * sqlite3 -readonly /data/db.sqlite ".backup /backup/db.sqlite"' | crontab -
+        crond -f
+
 networks:
   pangolin:
     external: true
