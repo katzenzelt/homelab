@@ -69,6 +69,28 @@ services:
       timeout: 5s
       retries: 5
 
+  db-backup:
+    image: fradelg/mysql-cron-backup:1.15.1
+    container_name: addy-db-backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${ADDY_APPDATA_PATH:?}/backup:/backup
+    environment:
+      - TZ=Europe/Berlin
+      - MYSQL_HOST=addy-db
+      - MYSQL_DB=addy
+      - MYSQL_USER=addy
+      - MYSQL_PASS=${DB_PASSWORD:?}
+      - MYSQLDUMP_OPTS=--single-transaction --quick --routines --triggers
+      # Every day at 03:45
+      - CRON_TIME=45 3 * * *
+      - MAX_BACKUPS=3
+      - GZIP_LEVEL=6
+      - INIT_BACKUP=1
+
   redis:
     image: redis:8-alpine
     container_name: addy-redis
