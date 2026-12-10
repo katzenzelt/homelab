@@ -15,6 +15,9 @@ services:
       - INVITATIONS_ALLOWED=true
       - SHOW_PASSWORD_HINT=false
       - ADMIN_TOKEN=${ADMIN_TOKEN:?}
+      - ALLOWED_CONNECT_SRC=${ALLOWED_CONNECT_SRC:?}
+      - SIGNUPS_VERIFY=true
+      - IP_HEADER=X-Forwarded-For
       - SMTP_HOST=${SMTP_HOST:?}
       - SMTP_PORT=465
       - SMTP_SECURITY=force_tls
@@ -22,8 +25,6 @@ services:
       - SMTP_FROM_NAME=Vaultwarden
       - SMTP_USERNAME=${SMTP_USERNAME:?}
       - SMTP_PASSWORD=${SMTP_PASSWORD:?}
-      - SIGNUPS_VERIFY=true
-      - IP_HEADER=X-Forwarded-For
       - PUSH_ENABLED=true
       - PUSH_INSTALLATION_ID=${PUSH_INSTALLATION_ID:?}
       - PUSH_INSTALLATION_KEY=${PUSH_INSTALLATION_KEY:?}
