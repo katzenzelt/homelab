@@ -20,6 +20,22 @@ services:
       - LLDAP_KEY_FILE=''
       - LLDAP_LDAP_BASE_DN=${LLDAP_LDAP_BASE_DN:?}
 
+  backup:
+    image: alpine:3.21
+    container_name: lldap-backup
+    restart: unless-stopped
+    volumes:
+      - ${LLDAP_APPDATA_PATH:?}/config:/data
+      - ${LLDAP_APPDATA_PATH:?}/backup:/backup
+    environment:
+      - TZ=Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite tzdata
+        echo '45 3 * * * sqlite3 -readonly /data/users.db ".backup /backup/users.db"' | crontab -
+        crond -f
+
 networks:
   pangolin:
     external: true
