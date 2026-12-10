@@ -76,7 +76,10 @@ services:
     command:
       - |
         apk add --no-cache sqlite tzdata
-        echo '45 3 * * * sqlite3 -readonly /data/db.sqlite ".backup /backup/db.sqlite"' | crontab -
+        {
+          echo '45 3 * * * sqlite3 -readonly /data/db.sqlite ".backup /backup/db.sqlite"'
+          echo '0 4 * * 0 find /data/backups -name "db_*.sqlite" -mtime +60 -delete'
+        } | crontab -
         crond -f
 
 networks:
