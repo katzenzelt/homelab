@@ -55,6 +55,8 @@ services:
     depends_on:
       pangolin:
         condition: service_healthy
+      crowdsec:
+        condition: service_healthy
     command:
       - --configFile=/etc/traefik/traefik_config.yml
     network_mode: service:gerbil
