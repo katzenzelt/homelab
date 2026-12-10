@@ -31,6 +31,22 @@ services:
       - PUSH_RELAY_URI=https://api.bitwarden.eu
       - PUSH_IDENTITY_URI=https://identity.bitwarden.eu
 
+  backup:
+    image: alpine:3.21
+    container_name: vaultwarden-backup
+    restart: unless-stopped
+    volumes:
+      - ${VAULTWARDEN_APPDATA_PATH:?}/data:/data
+      - ${VAULTWARDEN_APPDATA_PATH:?}/backup:/backup
+    environment:
+      - TZ=Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite tzdata
+        echo '45 3 * * * sqlite3 -readonly /data/db.sqlite3 ".backup /backup/db.sqlite3"' | crontab -
+        crond -f
+
 networks:
   pangolin:
     external: true
