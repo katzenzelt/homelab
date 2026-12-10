@@ -1,7 +1,7 @@
 services:
   stalwart:
     # https://github.com/stalwartlabs/stalwart
-    image: ghcr.io/stalwartlabs/stalwart:v1
+    image: ghcr.io/stalwartlabs/stalwart:v1.2
     container_name: stalwart
     restart: unless-stopped
     init: true
@@ -15,6 +15,22 @@ services:
     volumes:
       - ${STALWART_APPDATA_PATH:?}/etc:/etc/stalwart
       - ${STALWART_APPDATA_PATH:?}/data:/var/lib/stalwart
+      - ${STALWART_APPDATA_PATH:?}/backup:/var/backups/stalwart
+
+  backup-cleanup:
+    image: alpine:3.21
+    container_name: stalwart-backup-cleanup
+    restart: unless-stopped
+    volumes:
+      - ${STALWART_APPDATA_PATH:?}/backup:/backup
+    environment:
+      - TZ=Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache tzdata
+        echo '50 3 * * * find /backup -mindepth 1 -maxdepth 1 -name "backup-*" -mtime +2 -exec rm -rf {} +' | crontab -
+        crond -f
 
 networks:
   pangolin:
