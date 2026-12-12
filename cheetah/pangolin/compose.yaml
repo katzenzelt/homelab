@@ -66,7 +66,7 @@ services:
       - ${PANGOLIN_APPDATA_PATH:?}/config/traefik/logs:/var/log/traefik
 
   logrotate:
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: traefik-logrotate
     restart: unless-stopped
     volumes:
@@ -113,7 +113,7 @@ services:
       retries: 5
 
   backup:
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: pangolin-backup
     restart: unless-stopped
     volumes:

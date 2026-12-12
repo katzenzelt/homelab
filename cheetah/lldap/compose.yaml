@@ -21,7 +21,7 @@ services:
       - LLDAP_LDAP_BASE_DN=${LLDAP_LDAP_BASE_DN:?}
 
   backup:
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: lldap-backup
     restart: unless-stopped
     volumes:

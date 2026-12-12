@@ -20,7 +20,7 @@ services:
       - TZ=Europe/Berlin
 
   backup-cleanup:
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: stalwart-backup-cleanup
     restart: unless-stopped
     volumes:

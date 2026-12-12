@@ -21,7 +21,7 @@ services:
       start_period: 10s
 
   backup:
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: pocketid-backup
     restart: unless-stopped
     volumes:
